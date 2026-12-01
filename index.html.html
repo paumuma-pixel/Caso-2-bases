@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El ruido de cada uno · CMJ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b2330;--mu:#5b6676;--bd:#dde1e8;--ok:#1e8e3e;--okb:#e3f4e7;--ko:#d32f2f;--kob:#fde8e8;--ac:#1f3864;--bl:#5b9bd5;--pu:#7b1fa2;--in:#3b82f6;--inb:rgba(59,130,246,.14);--gy:#a3acb9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1b212b;--tx:#e8ecf2;--mu:#9aa6b8;--bd:#2d3644;--ok:#4cc26a;--okb:#16301f;--ko:#ff6b6b;--kob:#3a1c1c;--ac:#9db7e8;--bl:#6aa8e0;--pu:#c58be0}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1b212b;--tx:#e8ecf2;--mu:#9aa6b8;--bd:#2d3644;--ok:#4cc26a;--okb:#16301f;--ko:#ff6b6b;--kob:#3a1c1c;--ac:#9db7e8;--bl:#6aa8e0;--pu:#c58be0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:1.5rem;margin:0 0 4px}p.sub{margin:0 0 14px;color:var(--mu)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1.5px solid;cursor:pointer;font-weight:600;font-size:.88rem}
+.chip.ok,.badge.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.chip.ko,.badge.ko{background:var(--kob);border-color:var(--ko);color:var(--ko)}
+.chip.in,.badge.in{background:var(--inb);border-color:var(--in);color:var(--in)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";color:var(--mu);transition:transform .15s}details[open]>summary:before{transform:rotate(90deg)}
+.nm{font-weight:700;font-size:1.05rem}.gr{color:var(--mu);font-size:.85rem}.sp{flex:1}
+.badge{padding:3px 10px;border-radius:999px;border:1.5px solid;font-weight:700;font-size:.82rem}
+.sm{color:var(--mu);font-size:.85rem}
+.body{padding:4px 16px 18px;border-top:1px solid var(--bd)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:12px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.cv{position:relative;height:360px}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 16px;margin-top:12px;font-size:.82rem;color:var(--mu)}
+.leg i{display:inline-block;width:18px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:7px}
+.leg label{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:center}th{color:var(--mu);font-weight:600;font-size:.78rem}
+td:first-child,th:first-child{text-align:left}
+input{width:62px;font:inherit;padding:3px 4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);text-align:center}
+.st{margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.88rem}.st b{text-align:right}
+.vd{margin-top:12px;padding:10px 12px;border-radius:10px;border:1.5px solid;font-size:.88rem}
+.vd.ok{background:var(--okb);border-color:var(--ok)}.vd.ko{background:var(--kob);border-color:var(--ko)}.vd.in{background:var(--inb);border-color:var(--in)}
+.vd strong{display:block;margin-bottom:2px}.note{font-size:.76rem;color:var(--mu);margin-top:10px}
+.vd.big{font-size:.92rem}.vd.big strong{font-size:1.2rem}.th{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--mu)}
+</style></head><body><main>
+<h1>1. El ruido de cada uno</h1>
+<p class="sub">Jueves frente a su ruido (CMJ) y a su bienestar. Abre a cada persona para ver su gráfico y editar sus datos.</p>
+<div class="bar"><button id="oa">Abrir todos</button><button id="ca">Cerrar todos</button><button id="ra">Restaurar datos originales</button><label class="th">Bajada de bienestar que cuenta como no apto: <input type="number" id="th" min="0.5" max="25" step="0.5" style="width:58px"> pts</label></div>
+<div class="chips" id="chips"></div><div id="list"></div>
+<p class="note">Criterio: NO APTO si el CMJ del jueves cae por debajo de su rango (media − DE de lun–mié) o si el bienestar baja del jueves respecto a su media de lun–mié alcanza el umbral de arriba (4 pts por defecto). En cualquier otro caso, APTO. Verde = apto, rojo = no apto.</p>
+</main>
+<script>
+const D=[["Grupo 1","Sergi",[45.6,45.8,46.3,41.2],[15,14,15,11]],["Grupo 1","Marcel",[32.5,30.2,35.3,31.1],[22,15,14,12]],["Grupo 1","Ariadna",[21.3,20.8,22.6,22.9],[10,10,13,15]],["Grupo 2","Izan",[26.8,25.9,31.1,37.2],[20,19,17,20]],["Grupo 2","Eduard G.",[35.3,37.9,34.5,35.6],[18,17,14,8]],["Grupo 2","Mar",[20.1,25.1,20.2,25.3],[10,15,13,15]],["Grupo 3","Eduard A.",[34.3,37.3,36.7,35.0],[17,18,16,16]],["Grupo 3","Pau",[36.8,37.7,37.4,37.1],[17,16,18,16]]];
+const K="ruido_cmj_v1",cp=o=>JSON.parse(JSON.stringify(o));
+let S=cp(D);try{const s=localStorage.getItem(K);if(s){const j=JSON.parse(s);if(Array.isArray(j)&&j.length==D.length)S=j}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let TH=4;try{const t=parseFloat(localStorage.getItem("ruido_th"));if(t>0)TH=t}catch(e){}
+const sg=v=>{const a=Math.abs(v).toFixed(1);return v>0.04?"+"+a:v<-0.04?"−"+a:"0"};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const f2=x=>isFinite(x)?x.toFixed(2):"–",V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function calc(i){const c=S[i][2],w=S[i][3],m=mean(c.slice(0,3)),sd=sdv(c.slice(0,3)),lo=m-sd,hi=m+sd,j=c[3];
+ const wm=mean(w.slice(0,3)),ws=sdv(w.slice(0,3)),wj=w[3];
+ const st=j<lo?"low":j>hi?"high":"in";
+ const d=wj-wm,wdrop=d<=-TH,cl=(st=="low"||wdrop)?"ko":"ok",pos=st=="high"?"por encima":"dentro";
+ let t,x;
+ if(cl=="ko"){t="NO APTO · no entrenar o menor carga";const R=[];if(st=="low")R.push("CMJ por debajo de su rango");if(wdrop)R.push("bienestar "+sg(d)+" pts");x=R.join(" + ")+(st=="low"?"":" (CMJ "+pos+" de su rango)")}
+ else{t="APTO";x="CMJ "+pos+" de su rango · bienestar "+sg(d)+" pts"}
+ return{c,w,m,sd,lo,hi,j,wm,wj,d,st,wdrop,cl,t,x}}
+const ch={},list=document.getElementById("list"),chips=document.getElementById("chips");
+const zones={id:"zones",beforeDatasetsDraw(c,_,o){if(!o||o.hi==null)return;const{ctx,chartArea:a,scales:{y}}=c,
+ yh=y.getPixelForValue(o.hi),yl=y.getPixelForValue(o.lo);ctx.save();
+ ctx.fillStyle="rgba(128,140,160,.2)";ctx.fillRect(a.left,yh,a.width,yl-yh);
+ ctx.restore()}};
+function draw(i){const el=document.getElementById("cv"+i);if(!el||!el.closest("details").open)return;
+ const r=calc(i),old=ch[i];if(old)old.destroy();
+ const all=r.c.concat([r.lo,r.hi]),mn=Math.floor(Math.min(...all)-2),mx=Math.ceil(Math.max(...all)+2);
+ const jc=r.cl=="ok"?V("--ok"):V("--ko"),tx=V("--mu"),gd=V("--bd"),L=["Lunes","Martes","Miércoles","Media lun–mié","Jueves"],n5=v=>Array(5).fill(v);
+ ch[i]=new Chart(el,{type:"bar",plugins:[zones],data:{labels:L,datasets:[
+ {label:"CMJ",data:[r.c[0],r.c[1],r.c[2],r.m,r.c[3]],backgroundColor:[V("--gy"),V("--gy"),V("--gy"),V("--in"),jc],borderRadius:4,order:5},
+ 
+ {type:"line",label:"Límite alto",data:n5(r.hi),borderColor:V("--mu"),borderDash:[7,4],borderWidth:2,pointRadius:0,order:2},
+ {type:"line",label:"Límite bajo",data:n5(r.lo),borderColor:V("--mu"),borderDash:[7,4],borderWidth:2,pointRadius:0,order:2},
+ {type:"line",label:"Bienestar",yAxisID:"y2",data:[r.w[0],r.w[1],r.w[2],null,r.w[3]],spanGaps:true,borderColor:V("--pu"),backgroundColor:V("--pu"),borderWidth:3,pointRadius:5,order:1},
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+ plugins:{legend:{display:false},zones:{lo:r.lo,hi:r.hi},tooltip:{callbacks:{label:c=>c.dataset.label=="CMJ"?`CMJ: ${c.parsed.y.toFixed(1)} cm`:c.dataset.label=="Bienestar"?`Bienestar: ${c.parsed.y}/25`:`${c.dataset.label}: ${(+c.parsed.y).toFixed(2)}`}}},
+ scales:{x:{ticks:{color:tx},grid:{display:false}},y:{min:mn,max:mx,title:{display:true,text:"CMJ (cm)",color:tx},ticks:{color:tx},grid:{color:gd}},
+ y2:{position:"right",min:0,max:25,title:{display:true,text:"Bienestar (sobre 25)",color:V("--pu")},ticks:{color:V("--pu")},grid:{display:false}}}}})}
+function upd(i){const r=calc(i),q=s=>document.getElementById(s+i),cl=r.cl,e=cl=="ok"?"✔ ":"✖ ";
+ q("bd").className="badge "+cl;q("bd").textContent=e+r.t.split(" · ")[0];
+ q("sm").textContent=`Jueves ${r.j} cm · bienestar ${r.w[3]}/25`;
+ q("rg").textContent=`${f2(r.lo)} – ${f2(r.hi)} cm`;
+ q("wd").textContent=`${sg(r.d)} pts (media ${r.wm.toFixed(1)})`;
+ q("vd").className="vd big "+cl;q("vd").innerHTML=`<strong>${e}${r.t}</strong>${r.x}`;
+ const c=document.getElementById("ch"+i);c.className="chip "+cl;c.textContent=e+S[i][1];draw(i)}
+D.forEach((p,i)=>{
+ const c=document.createElement("div");c.id="ch"+i;c.onclick=()=>{const d=document.getElementById("d"+i);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})};chips.appendChild(c);
+ const d=document.createElement("details");d.id="d"+i;
+ const days=["Lunes","Martes","Miércoles","Jueves"];
+ d.innerHTML=`<summary><span class="nm">${p[1]}</span><span class="gr">${p[0]}</span><span class="sp"></span><span class="sm" id="sm${i}"></span><span class="badge" id="bd${i}"></span></summary>
+ <div class="body"><div class="grid"><div><div class="cv"><canvas id="cv${i}"></canvas></div>
+ <div class="leg">
+ <span><i style="background:var(--gy)"></i>Barras grises: salto (CMJ) de cada día</span>
+ <span><i style="background:var(--in)"></i>Barra azul: media de lun–mié</span>
+ <span><i style="border-top:2px dashed var(--mu);height:0;vertical-align:3px"></i>Línea discontinua: desviación (media ± DE)</span>
+ <span><i style="background:var(--pu);height:4px;vertical-align:3px"></i>Línea lila: bienestar (eje derecho)</span></div></div>
+ <div><div id="vd${i}"></div><table style="margin-top:12px"><tr><th>CMJ (cm)</th><th>Valor</th><th>Bienestar</th></tr>
+ ${days.map((n,k)=>`<tr><td>${n}</td><td><input type="number" step="0.1" data-i="${i}" data-t="0" data-k="${k}"></td><td><input type="number" step="1" min="0" max="25" data-i="${i}" data-t="1" data-k="${k}"></td></tr>`).join("")}</table>
+ <div class="st"><span>Rango CMJ (media ± DE)</span><b id="rg${i}"></b><span>Bienestar jueves vs su media</span><b id="wd${i}"></b></div></div></div></div>`;
+ list.appendChild(d)});
+document.querySelectorAll("input[data-i]").forEach(e=>{const i=+e.dataset.i,t=+e.dataset.t,k=+e.dataset.k;e.value=S[i][2+t][k];
+ e.oninput=()=>{const v=parseFloat(e.value);if(isFinite(v)){S[i][2+t][k]=v;save();upd(i)}}});
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const i=+b.dataset.r;S[i]=cp(D[i]);save();fill(i);upd(i)});
+function fill(i){document.querySelectorAll(`input[data-i="${i}"]`).forEach(e=>e.value=S[i][2+ +e.dataset.t][+e.dataset.k])}
+D.forEach((_,i)=>{const d=document.getElementById("d"+i);d.addEventListener("toggle",()=>draw(i));
+ upd(i)});
+document.getElementById("oa").onclick=()=>document.querySelectorAll("details").forEach(d=>d.open=true);
+document.getElementById("ca").onclick=()=>document.querySelectorAll("details").forEach(d=>d.open=false);
+document.getElementById("ra").onclick=()=>{S=cp(D);save();D.forEach((_,i)=>{fill(i);upd(i)})};
+document.getElementById("th").value=TH;document.getElementById("th").oninput=e=>{const v=parseFloat(e.target.value);if(v>0){TH=v;try{localStorage.setItem("ruido_th",v)}catch(x){}D.forEach((_,i)=>upd(i))}};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>D.forEach((_,i)=>draw(i)));
+</script></body></html>

@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Análisis de la sesión fatigante</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b2330;--mu:#5b6676;--bd:#dde1e8;--ok:#1e8e3e;--okb:#e3f4e7;--ko:#d32f2f;--kob:#fde8e8;--ac:#1f3864;--cm:#2b6cb0;--vm:#d97706;--c1:#2b6cb0;--c2:#d97706;--c3:#0f766e;--b1:#9ec1ea;--b2:#2b6cb0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1b212b;--tx:#e8ecf2;--mu:#9aa6b8;--bd:#2d3644;--ok:#4cc26a;--okb:#16301f;--ko:#ff6b6b;--kob:#3a1c1c;--ac:#9db7e8;--cm:#6aa8e0;--vm:#f0a542;--c1:#6aa8e0;--c2:#f0a542;--c3:#3cc4b0;--b1:#4a76a8;--b2:#8ec0f5}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1b212b;--tx:#e8ecf2;--mu:#9aa6b8;--bd:#2d3644;--ok:#4cc26a;--okb:#16301f;--ko:#ff6b6b;--kob:#3a1c1c;--ac:#9db7e8;--cm:#6aa8e0;--vm:#f0a542;--c1:#6aa8e0;--c2:#f0a542;--c3:#3cc4b0;--b1:#4a76a8;--b2:#8ec0f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:26px 0 10px}
+p.sub{margin:0 0 14px;color:var(--mu)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.gc{background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:12px 14px;cursor:pointer}
+.gc:hover{border-color:var(--ac)}.gc.flag{border-color:var(--ko)}
+.gh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.gh b{font-size:1.05rem}.gh span{color:var(--mu);font-size:.85rem}
+.tag{margin-left:auto;font-size:.72rem;font-weight:700;color:var(--ko);background:var(--kob);padding:2px 8px;border-radius:999px}
+.g2{display:grid;grid-template-columns:44px 1fr 1fr;gap:4px;font-size:.84rem;align-items:center}
+.g2 .h{color:var(--mu);font-size:.72rem;text-align:center}.g2 .r{font-weight:600;color:var(--mu)}
+.cell{text-align:center;padding:5px 4px;border-radius:6px;font-weight:600}
+.neg{color:var(--ko)}.pos{color:var(--ok)}
+.cell.neg{background:var(--kob)}.cell.pos{background:var(--okb)}
+.gf{display:flex;justify-content:space-between;margin-top:9px;font-size:.84rem;color:var(--mu)}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.cv{position:relative;height:290px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";color:var(--mu);transition:transform .15s}details[open]>summary:before{transform:rotate(90deg)}
+.nm{font-weight:700;font-size:1.05rem}.gr{color:var(--mu);font-size:.85rem}.sp{flex:1}.sm{color:var(--mu);font-size:.8rem}
+.chip{padding:3px 9px;border-radius:999px;font-weight:700;font-size:.8rem}
+.chip.neg{background:var(--kob)}.chip.pos{background:var(--okb)}
+.body{padding:6px 16px 18px;border-top:1px solid var(--bd)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;margin-top:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:.83rem;color:var(--mu)}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:3px;margin-right:6px}
+.leg i.z{height:11px;border:0;background:rgba(211,47,47,.22);border-radius:2px;vertical-align:-1px}
+.leg i.d{border-top-style:dashed}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:center}th{color:var(--mu);font-weight:600;font-size:.76rem}
+td:first-child,th:first-child{text-align:left}
+td.neg,td.pos{font-weight:700}
+.facts{margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.88rem}.facts b{text-align:right}
+.mt{margin-top:14px}
+.note{font-size:.78rem;color:var(--mu);margin-top:16px}
+</style></head><body><main>
+<h1>Análisis de la sesión fatigante</h1>
+<p class="sub">CMJ y velocidad media propulsiva (VMP) en la sentadilla, con la carga a 1 m/s del Seminario 2: antes, justo después y 20 min después. Cambio (%) respecto a su valor de antes.</p>
+<div class="bar"><button id="oa">Abrir todos</button><button id="ca">Cerrar todos</button></div>
+
+<h2>1 · Comparar grupos</h2>
+<div class="cards" id="cards"></div>
+<div class="panel"><div class="two">
+ <div class="cv"><canvas id="ovc"></canvas></div><div class="cv"><canvas id="ovv"></canvas></div></div>
+ <div class="leg"><span><i style="border-color:var(--b1)"></i>Barra clara: justo después</span><span><i style="border-color:var(--b2)"></i>Barra oscura: 20 min después</span><span><i class="z"></i>Zona roja: por debajo de su valor de antes</span></div></div>
+
+<h2>2 · Cada grupo</h2>
+<div id="groups"></div>
+
+<h2>3 · Cada persona</h2>
+<div id="people"></div>
+
+<p class="note">Valores y cambios (%) tal como en la tabla del seminario. Cada grupo es la media de 2–3 personas: para decidir, mira también a cada integrante. VMP = velocidad media propulsiva. Rojo = por debajo de su valor de antes; verde = igual o por encima.</p>
+</main>
+<script>
+const D=[
+{g:1,n:"Sergi",kg:80,rp:6,h:["09:12","09:45","09:55"],cmj:[53.7,51.2,51.7],v:[0.97,0.94,0.95],dc:[-4.7,-3.8],dv:[-3.1,-2.1]},
+{g:1,n:"Marcel",kg:60,rp:7,h:["09:15","10:00","09:57"],cmj:[36.7,37.6,33.0],v:[0.95,0.99,0.93],dc:[2.5,-10],dv:[4.2,-2.1]},
+{g:1,n:"Ariadna",kg:30,rp:6,h:["09:19","10:10","09:59"],cmj:[23.0,23.1,23.1],v:[0.94,0.95,0.88],dc:[0.4,0.4],dv:[1.1,-6.4]},
+{g:2,n:"Izan",kg:80,rp:5,h:["09:05","09:25","09:40"],cmj:[27.9,37.7,36.6],v:[0.87,0.95,0.92],dc:[35.1,31.2],dv:[9.2,5.7]},
+{g:2,n:"Eduard G.",kg:60,rp:3,h:["09:08","09:28","09:42"],cmj:[35.9,34.4,32.3],v:[0.78,0.84,0.86],dc:[-4.2,-10],dv:[7.7,10.3]},
+{g:2,n:"Mar",kg:40,rp:4,h:["09:10","09:30","09:44"],cmj:[21.8,24.8,17.6],v:[0.78,0.81,0.71],dc:[13.8,-19.3],dv:[3.8,-9]},
+{g:3,n:"Eduard A.",kg:60,rp:8,h:["09:00","09:30","09:50"],cmj:[36.7,44.9,45.9],v:[0.82,0.78,0.95],dc:[22.3,25.1],dv:[-4.9,15.9]},
+{g:3,n:"Pau",kg:80,rp:8,h:["08:45","09:30","09:50"],cmj:[42.5,34.3,42.9],v:[0.99,0.83,0.98],dc:[-19.3,0.9],dv:[-16.2,-1]}];
+const GS={1:{s:"Fuerza pesada",c:[-0.6,-4.5],v:[0.7,-3.5],r:"6,3"},2:{s:"Saltos",c:[14.9,0.6],v:[6.9,2.3],r:"4"},3:{s:"Metabólica",c:[1.5,13],v:[-10.6,7.5],r:"8"}};
+const SES={1:"Fuerza pesada",2:"Saltos",3:"Metabólica"},LB=["Antes","Justo después","20 min después"];
+const f1=x=>Math.abs(x).toFixed(1).replace(".",","),sg=v=>(v<0?"−":"+")+f1(v)+" %",ic=v=>v<0?"▼":"▲",cl=v=>v<0?"neg":"pos",dc=(x,n)=>x.toFixed(n).replace(".",",");
+const chip=(t,v)=>`<span class="chip ${cl(v)}">${t} ${ic(v)} ${sg(v)}</span>`;
+const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ch={};function mk(id,cfg){if(ch[id])ch[id].destroy();ch[id]=new Chart(document.getElementById(id),cfg)}
+const gridZero={color:c=>c.tick.value===0?V("--tx"):V("--bd"),lineWidth:c=>c.tick.value===0?2:1};
+const negZone={id:"negZone",beforeDatasetsDraw(c){const{ctx,chartArea:a,scales:{y}}=c,y0=y.getPixelForValue(0);if(!(y0<a.bottom))return;const t=Math.max(y0,a.top);ctx.save();ctx.fillStyle="rgba(211,47,47,.10)";ctx.fillRect(a.left,t,a.width,a.bottom-t);ctx.restore()}};
+const barLab={id:"barLab",afterDatasetsDraw(c){const{ctx}=c;ctx.save();ctx.font="600 11px system-ui";ctx.textAlign="center";ctx.fillStyle=V("--tx");
+ c.data.datasets.forEach((d,k)=>c.getDatasetMeta(k).data.forEach((b,i)=>{const v=d.data[i];ctx.textBaseline=v<0?"top":"bottom";ctx.fillText(sg(v),b.x,v<0?b.y+4:b.y-4)}));ctx.restore()}};
+const endLab={id:"endLab",afterDatasetsDraw(c){const{ctx}=c;ctx.save();ctx.font="700 11px system-ui";ctx.textAlign="left";ctx.textBaseline="middle";
+ c.data.datasets.forEach((d,k)=>{if(d.isMean)return;const p=c.getDatasetMeta(k).data[2];ctx.fillStyle=d.borderColor;ctx.fillText(sg(d.data[2]),p.x+9,p.y)});ctx.restore()}};
+const valLab=(d,n)=>({id:"valLab",afterDatasetsDraw(c){const{ctx}=c;ctx.save();ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillStyle=V("--tx");
+ c.getDatasetMeta(0).data.forEach((p,i)=>ctx.fillText(dc(d[i],n),p.x,p.y-10));ctx.restore()}});
+const MC=()=>[V("--c1"),V("--c2"),V("--c3")];
+
+/* ---------- 1 · comparar grupos ---------- */
+const below=g=>[...GS[g].c,...GS[g].v].filter(x=>x<0).length,maxB=Math.max(...[1,2,3].map(below));
+document.getElementById("cards").innerHTML=[1,2,3].map(g=>{const s=GS[g],b=below(g),c=(v)=>`<span class="cell ${cl(v)}">${ic(v)} ${sg(v)}</span>`;
+ return `<div class="gc${b===maxB&&b>0?" flag":""}" data-g="${g}"><div class="gh"><b>Grupo ${g}</b><span>${s.s}</span>${b===maxB&&b>0?'<span class="tag">Más medidas por debajo</span>':""}</div>
+ <div class="g2"><span></span><span class="h">Justo después</span><span class="h">+20 min</span><span class="r">CMJ</span>${c(s.c[0])}${c(s.c[1])}<span class="r">VMP</span>${c(s.v[0])}${c(s.v[1])}</div>
+ <div class="gf"><span>sRPE medio <b>${s.r}</b></span><span>${b} de 4 por debajo</span></div></div>`}).join("");
+document.querySelectorAll(".gc").forEach(e=>e.onclick=()=>{const d=document.getElementById("dg"+e.dataset.g);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})});
+function drawOverview(){const tx=V("--mu");
+ [["ovc","Cambio en CMJ (%)","c"],["ovv","Cambio en VMP (%)","v"]].forEach(([id,t,k])=>mk(id,{type:"bar",plugins:[negZone,barLab],
+ data:{labels:[1,2,3].map(g=>["Grupo "+g,SES[g]]),datasets:[{label:"Justo después",data:[1,2,3].map(g=>GS[g][k][0]),backgroundColor:V("--b1"),borderRadius:4},{label:"20 min después",data:[1,2,3].map(g=>GS[g][k][1]),backgroundColor:V("--b2"),borderRadius:4}]},
+ options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:14}},plugins:{legend:{display:false},title:{display:true,text:t,color:V("--tx")},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${sg(c.parsed.y)}`}}},
+ scales:{x:{ticks:{color:tx},grid:{display:false}},y:{grace:"18%",ticks:{color:tx,callback:v=>v+" %"},grid:gridZero}}}}))}
+
+/* ---------- 2 · cada grupo ---------- */
+const GR=document.getElementById("groups");
+[1,2,3].forEach(g=>{const s=GS[g],M=D.filter(p=>p.g===g),d=document.createElement("details");d.id="dg"+g;
+ d.innerHTML=`<summary><span class="nm">Grupo ${g}</span><span class="gr">${s.s}</span><span class="sp"></span><span class="sm">+20 min</span>${chip("CMJ",s.c[1])}${chip("VMP",s.v[1])}</summary>
+ <div class="body"><div class="two" style="margin-top:12px"><div class="cv"><canvas id="g${g}c"></canvas></div><div class="cv"><canvas id="g${g}v"></canvas></div></div>
+ <div class="leg" id="gl${g}"></div>
+ <table class="mt"><tr><th>Integrante</th><th>CMJ después</th><th>CMJ +20 min</th><th>VMP después</th><th>VMP +20 min</th><th>sRPE</th></tr>
+ ${M.map(p=>`<tr><td>${p.n}</td>${[p.dc[0],p.dc[1],p.dv[0],p.dv[1]].map(v=>`<td class="${cl(v)}">${ic(v)} ${sg(v)}</td>`).join("")}<td>${p.rp}</td></tr>`).join("")}
+ <tr style="font-weight:700"><td>Media del grupo</td>${[s.c[0],s.c[1],s.v[0],s.v[1]].map(v=>`<td class="${cl(v)}">${ic(v)} ${sg(v)}</td>`).join("")}<td>${s.r}</td></tr></table></div>`;
+ GR.appendChild(d);d.addEventListener("toggle",()=>drawGroup(g))});
+function drawGroup(g){const d=document.getElementById("dg"+g);if(!d.open)return;const M=D.filter(p=>p.g===g),C=MC(),s=GS[g],tx=V("--mu");
+ document.getElementById("gl"+g).innerHTML=M.map((p,i)=>`<span><i style="border-color:${C[i]}"></i>${p.n}</span>`).join("")+`<span><i class="d" style="border-color:${V("--tx")}"></i>Media del grupo</span><span><i class="z"></i>Por debajo de su valor de antes</span>`;
+ [["c","Cambio en CMJ (%)","dc"],["v","Cambio en VMP (%)","dv"]].forEach(([k,t,f])=>mk(`g${g}${k}`,{type:"line",plugins:[negZone,endLab],
+ data:{labels:LB,datasets:[...M.map((p,i)=>({label:p.n,data:[0,...p[f]],borderColor:C[i],backgroundColor:C[i],borderWidth:2.5,pointRadius:4,tension:0})),{label:"Media del grupo",isMean:true,data:[0,...s[k]],borderColor:V("--tx"),backgroundColor:V("--tx"),borderDash:[8,5],borderWidth:3,pointRadius:3,tension:0}]},
+ options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:54,top:6}},interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},title:{display:true,text:t,color:V("--tx")},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${sg(c.parsed.y)}`}}},
+ scales:{x:{offset:true,ticks:{color:tx},grid:{display:false}},y:{grace:"12%",ticks:{color:tx,callback:v=>v+" %"},grid:gridZero}}}}))}
+
+/* ---------- 3 · cada persona ---------- */
+const PL=document.getElementById("people");
+D.forEach((p,i)=>{const d=document.createElement("details");d.id="dp"+i;
+ const row=(a,u,n,ch)=>`<tr><td>${a} (${u})</td>${a==="CMJ"||a==="VMP"?"":""}${p[a==="CMJ"?"cmj":"v"].map(x=>`<td>${dc(x,n)}</td>`).join("")}</tr><tr><td>Cambio</td><td>—</td>${ch.map(v=>`<td class="${cl(v)}">${ic(v)} ${sg(v)}</td>`).join("")}</tr>`;
+ d.innerHTML=`<summary><span class="nm">${p.n}</span><span class="gr">Grupo ${p.g} · ${SES[p.g]}</span><span class="sp"></span><span class="sm">+20 min</span>${chip("CMJ",p.dc[1])}${chip("VMP",p.dv[1])}</summary>
+ <div class="body"><div class="grid"><div><div class="two"><div class="cv"><canvas id="p${i}c"></canvas></div><div class="cv"><canvas id="p${i}v"></canvas></div></div>
+ <div class="leg"><span><i style="border-color:var(--cm)"></i>Salto CMJ (cm)</span><span><i style="border-color:var(--vm)"></i>Velocidad media propulsiva (m/s)</span><span><i class="d" style="border-color:var(--mu)"></i>Valor de antes</span></div></div>
+ <div><table><tr><th></th><th>Antes</th><th>Al terminar</th><th>+20 min</th></tr>${row("CMJ","cm",1,p.dc)}${row("VMP","m/s",2,p.dv)}</table>
+ <div class="facts"><span>Carga Smith (a 1 m/s)</span><b>${p.kg} kg</b><span>sRPE (0–10)</span><b>${p.rp}</b></div></div></div></div>`;
+ PL.appendChild(d);d.addEventListener("toggle",()=>drawPerson(i))});
+function rng(a){const lo=Math.min(...a),hi=Math.max(...a),r=Math.max(hi-lo,a[0]*0.08),m=(hi+lo)/2;return{min:m-r*0.8,max:m+r*0.9}}
+function drawPerson(i){const d=document.getElementById("dp"+i);if(!d.open)return;const p=D[i],tx=V("--mu");
+ [["c",p.cmj,V("--cm"),"Salto CMJ (cm)",1,"cm"],["v",p.v,V("--vm"),"VMP (m/s)",2,"m/s"]].forEach(([k,a,col,t,n,u])=>{const r=rng(a);
+ mk(`p${i}${k}`,{type:"line",plugins:[valLab(a,n)],data:{labels:LB,datasets:[{data:a,borderColor:col,backgroundColor:col,borderWidth:3,pointRadius:6,pointHoverRadius:7,tension:0},{data:[a[0],a[0],a[0]],borderColor:tx,borderDash:[6,4],borderWidth:1.5,pointRadius:0}]},
+ options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},title:{display:true,text:t,color:V("--tx")},
+ tooltip:{filter:c=>c.datasetIndex===0,callbacks:{title:c=>`${LB[c[0].dataIndex]} · ${p.h[c[0].dataIndex]}`,label:c=>`${dc(c.parsed.y,n)} ${u}`}}},
+ scales:{x:{offset:true,ticks:{color:tx},grid:{display:false}},y:{min:r.min,max:r.max,ticks:{color:tx,callback:v=>dc(v,n)},grid:{color:V("--bd")}}}}})})}
+
+/* ---------- controles ---------- */
+const all=()=>document.querySelectorAll("details");
+document.getElementById("oa").onclick=()=>all().forEach(d=>d.open=true);
+document.getElementById("ca").onclick=()=>all().forEach(d=>d.open=false);
+const redraw=()=>{drawOverview();[1,2,3].forEach(drawGroup);D.forEach((_,i)=>drawPerson(i))};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);
+drawOverview();
+</script></body></html>
+
+</body></html>
